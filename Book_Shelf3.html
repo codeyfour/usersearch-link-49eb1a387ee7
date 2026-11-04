@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book Shelf</title>
+<style>
+:root {
+  --bg: #0e1016;
+  --surface: #161a24;
+  --surface2: #1d222e;
+  --border: #2a3040;
+  --text: #e7e9ee;
+  --text-dim: #9aa2b2;
+  --goated: #e0a425;
+  --great: #4fb477;
+  --good: #4f8fd4;
+  --decent: #8a8f9c;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --surface2: #eeece4;
+    --border: #ddd8cc;
+    --text: #201d17;
+    --text-dim: #6b6558;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(70px + env(safe-area-inset-top, 0px)); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Georgia, 'Iowan Old Style', serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+header {
+  padding: 32px 20px 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+header h1 {
+  font-size: 2rem;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+header p {
+  color: var(--text-dim);
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  max-width: 60ch;
+}
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+}
+#search {
+  flex: 1;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.95rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+#search:focus {
+  outline: 2px solid var(--good);
+  outline-offset: 1px;
+}
+#result-count {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+#no-results {
+  font-family: -apple-system, system-ui, sans-serif;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 40px 0;
+}
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+nav .inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  overflow-x: auto;
+}
+.nav-link {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.nav-link span { color: var(--text-dim); font-weight: 400; }
+.nav-goated { border-color: var(--goated); }
+.nav-great { border-color: var(--great); }
+.nav-good { border-color: var(--good); }
+.nav-decent { border-color: var(--decent); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 10px 20px 60px; }
+
+.tier-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 44px 0 18px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 10px;
+}
+.tier-head h2 {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 1.3rem;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+.tier-goated .tier-head h2 { color: var(--goated); }
+.tier-great .tier-head h2 { color: var(--great); }
+.tier-good .tier-head h2 { color: var(--good); }
+.tier-decent .tier-head h2 { color: var(--decent); }
+.tier-sub { color: var(--text-dim); font-size: 0.85rem; font-family: -apple-system, system-ui, sans-serif; }
+.tier-count { margin-left: auto; color: var(--text-dim); font-size: 0.8rem; font-family: -apple-system, system-ui, sans-serif; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.cover {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface2);
+}
+.cover.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 10px;
+}
+.card-body { padding: 14px 16px 18px; }
+.card-body h3 {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.card-body p {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<nav><div class="inner"><a href="#goated" class="nav-link nav-goated">GOATED <span>2</span></a><a href="#great" class="nav-link nav-great">GREAT <span>42</span></a><a href="#good" class="nav-link nav-good">GOOD <span>37</span></a><a href="#decent" class="nav-link nav-decent">DECENT <span>23</span></a></div></nav>
+<header>
+  <h1>Book Shelf</h1>
+  <p>Sorted by how much they're actually worth reading. Tap a tier up top to jump straight there, or search by title, rating, author or a tool mentioned in the notes.</p>
+  <div class="search-wrap">
+    <input id="search" type="text" placeholder="search title, author, tool, or a rating like great..." autocomplete="off">
+    <span id="result-count"></span>
+  </div>
+</header>
+<main>
+
+    <section class="tier tier-goated" id="goated">
+      <div class="tier-head">
+        <h2>GOATED</h2>
+        <span class="tier-sub">top shelf, read these first</span>
+        <span class="tier-count">2 books</span>
+      </div>
+      <div class="grid">
+        
+    <div class="card" data-search="hak5 essential field kit goated the field kit book itself, goated status, no further notes needed on this one." data-tier="goated">
+      <img class="cover" src="bookcovers/hak5essential.jpg" alt="HAK5 Essential Field Kit cover" loading="lazy">
+      <div class="card-body">
+        <h3>HAK5 Essential Field Kit</h3>
+        <p>The field kit book itself, goated status, no further notes needed on this one.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the internal testing guide goated goes over recon, post exploitation, nmap commands, web server checks, nuclei, nxc, kerberoasting, hashcat for cracking and more." data-tier="goated">
+      <img class="cover" src="bookcovers/internalfieldguide.jpg" alt="The Internal Testing Guide cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Internal Testing Guide</h3>
+        <p>Goes over recon, post exploitation, nmap commands, web server checks, nuclei, nxc, kerberoasting, hashcat for cracking and more.</p>
+      </div>
+    </div>
+      </div>
+    </section>
+    <section class="tier tier-great" id="great">
+      <div class="tier-head">
+        <h2>GREAT</h2>
+        <span class="tier-sub">excellent, highly recommend</span>
+        <span class="tier-count">42 books</span>
+      </div>
+      <div class="grid">
+        
+    <div class="card" data-search="web security testing guide great sdlc is the basis for the whole book. shodan for fingerprinting, banner grabbing, robots.txt, sitemaps. execution paths with zap, file extensions for sensitive info like backups, testing http methods, subdomain takeover, default creds and auth weaknesses. checks diff injection types based on owasp top 10 with the wstg id tied to each one." data-tier="great">
+      <img class="cover" src="bookcovers/wstg.jpg" alt="Web Security Testing Guide cover" loading="lazy">
+      <div class="card-body">
+        <h3>Web Security Testing Guide</h3>
+        <p>SDLC is the basis for the whole book. Shodan for fingerprinting, banner grabbing, robots.txt, sitemaps. Execution paths with ZAP, file extensions for sensitive info like backups, testing HTTP methods, subdomain takeover, default creds and auth weaknesses. Checks diff injection types based on OWASP Top 10 with the WSTG ID tied to each one.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="web hacking 101 great similar to a real bug bounty book, walks through different real examples of paid bounties, link to the vuln, takeaways, hackerone reports etc. 153 pages, recommend for good examples to follow." data-tier="great">
+      <img class="cover" src="bookcovers/webhacking101.jpg" alt="Web Hacking 101 cover" loading="lazy">
+      <div class="card-body">
+        <h3>Web Hacking 101</h3>
+        <p>Similar to a real bug bounty book, walks through different real examples of paid bounties, link to the vuln, takeaways, HackerOne reports etc. 153 pages, recommend for good examples to follow.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the hacker playbook 3 great setting up servers, empire, cobalt strike, masscan, eyewitness, s3bucketfinder, burp suite, retire.js, enabling macros, living off the land, lateral movement in dcom, cloning pages with set, hidden encrypted payloads, card reader clone, lan turtle setup, wifi, building keyloggers, shellcode, dlls, sharpshooter, sharppick, hidemyps. author has 15 years experience on a team called lethal." data-tier="great">
+      <img class="cover" src="bookcovers/hackerplaybook3.jpg" alt="The Hacker Playbook 3 cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Hacker Playbook 3</h3>
+        <p>Setting up servers, Empire, Cobalt Strike, Masscan, EyeWitness, S3BucketFinder, Burp Suite, retire.js, enabling macros, living off the land, lateral movement in DCOM, cloning pages with SET, hidden encrypted payloads, card reader clone, LAN Turtle setup, wifi, building keyloggers, shellcode, DLLs, SharpShooter, SharpPick, HideMyPS. Author has 15 years experience on a team called LETHAL.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mastering malware analysis great by alexey kleymenov, 10 years experience across 3 av companies, cissp. goes over basic concepts like registers, assembly language, processors, memory stack, instruction sets, pes, dynamic and static analysis, debugging tools, breakpoints, packers, encryption, ida, apis, process injection, hooking, shellcode, reversing bytecode. gives examples of all of it with images." data-tier="great">
+      <img class="cover" src="bookcovers/masteringmawlareanalysi.jpg" alt="Mastering Malware Analysis cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mastering Malware Analysis</h3>
+        <p>By Alexey Kleymenov, 10 years experience across 3 AV companies, CISSP. Goes over basic concepts like registers, assembly language, processors, memory stack, instruction sets, PEs, dynamic and static analysis, debugging tools, breakpoints, packers, encryption, IDA, APIs, process injection, hooking, shellcode, reversing bytecode. Gives examples of all of it with images.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="red team engineering great by casey erdmann. website injection, trevorspray, building a basic phishing page, building a proxy server, python tools to brute force smb, writing a program in go, writing a c2 server in python, aws server setup, terraform primer, bind and reverse connections, salt project, dropbox exfil. gives a full attack chain setup and what to look for at each stage." data-tier="great">
+      <img class="cover" src="bookcovers/effective-red-team-placeholder_0.webp" alt="Red Team Engineering cover" loading="lazy">
+      <div class="card-body">
+        <h3>Red Team Engineering</h3>
+        <p>By Casey Erdmann. Website injection, TrevorSpray, building a basic phishing page, building a proxy server, python tools to brute force SMB, writing a program in Go, writing a C2 server in python, AWS server setup, Terraform primer, bind and reverse connections, Salt project, Dropbox exfil. Gives a full attack chain setup and what to look for at each stage.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how to hack like a legend great by sparc flow, who has presented at hackthebox, defcon and blackhat. sets up empire and ssh, censys api, finding expired domains up for grabs for phishing, different powershell obfuscation, password cracking, spf policies. need prior knowledge going in." data-tier="great">
+      <img class="cover" src="bookcovers/howtohacklikealegendjpg.jpg" alt="How to Hack Like a Legend cover" loading="lazy">
+      <div class="card-body">
+        <h3>How to Hack Like a Legend</h3>
+        <p>By Sparc Flow, who has presented at HackTheBox, DEFCON and Blackhat. Sets up Empire and SSH, Censys API, finding expired domains up for grabs for phishing, different powershell obfuscation, password cracking, SPF policies. Need prior knowledge going in.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="operator handbook great command reference covering red team, osint and blue team in one spot. adb basics, azure, aws, bloodhound, mimikatz, netcat and a lot more." data-tier="great">
+      <img class="cover" src="bookcovers/operatorhandbook.jpg" alt="Operator Handbook cover" loading="lazy">
+      <div class="card-body">
+        <h3>Operator Handbook</h3>
+        <p>Command reference covering red team, OSINT and blue team in one spot. ADB basics, azure, AWS, bloodhound, mimikatz, netcat and a lot more.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="evading edr great author is an offsec pro who started out in a soc. goes over edr components like the agent, sensors, detections, agent design, elastic detection rules, types of bypasses and hooking, microsoft load group charts, call trees and more. need prior knowledge going in." data-tier="great">
+      <img class="cover" src="bookcovers/EvadingEDR_cover_0.jpg" alt="Evading EDR cover" loading="lazy">
+      <div class="card-body">
+        <h3>Evading EDR</h3>
+        <p>Author is an offsec pro who started out in a SOC. Goes over EDR components like the agent, sensors, detections, agent design, Elastic detection rules, types of bypasses and hooking, Microsoft load group charts, call trees and more. Need prior knowledge going in.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="extreme privacy: what it takes to disappear great michael bazzell investigated computer crimes for the government over 20 years, including time on the fbi&amp;#x27;s cyber crimes task force doing osint work. full walkthroughs for wiping telemetry, grapheneos setup, ios and android privacy configs, vpn and email configs, home network config and more. need to actually read it to get settings configured right." data-tier="great">
+      <img class="cover" src="bookcovers/extremeprivacy.png" alt="Extreme Privacy: What It Takes to Disappear cover" loading="lazy">
+      <div class="card-body">
+        <h3>Extreme Privacy: What It Takes to Disappear</h3>
+        <p>Michael Bazzell investigated computer crimes for the government over 20 years, including time on the FBI&#x27;s Cyber Crimes Task Force doing OSINT work. Full walkthroughs for wiping telemetry, GrapheneOS setup, iOS and Android privacy configs, VPN and email configs, home network config and more. Need to actually read it to get settings configured right.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="osint resources for uncovering online information great covers full wipes, leftover telemetry like typed searches, browser extensions like exif viewer, ublock origin, fireshot, reverse image search tools, archive search tools and a long list of sites for searching and google dorking." data-tier="great">
+      <img class="cover" src="bookcovers/osintbook.jpg" alt="OSINT Resources for Uncovering Online Information cover" loading="lazy">
+      <div class="card-body">
+        <h3>OSINT Resources for Uncovering Online Information</h3>
+        <p>Covers full wipes, leftover telemetry like typed searches, browser extensions like Exif Viewer, uBlock Origin, FireShot, reverse image search tools, archive search tools and a long list of sites for searching and google dorking.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="practical iot hacking great fotios is principal security engineer at mayo clinic and helped develop nmap and ncrack. covers owasp top 10 iot, threat modeling, attack types, passive recon, firmware, fcc ids, imitating voip devices, exploiting upnp and mdns, uart, jtag, radio hacking, wifi, lpwan, smart home and mobile apps. high level overview of what to look for hacking each category, but you&amp;#x27;ll still need prior knowledge." data-tier="great">
+      <img class="cover" src="bookcovers/praticaliot.jpg" alt="Practical IoT Hacking cover" loading="lazy">
+      <div class="card-body">
+        <h3>Practical IoT Hacking</h3>
+        <p>Fotios is principal security engineer at Mayo Clinic and helped develop nmap and ncrack. Covers OWASP Top 10 IoT, threat modeling, attack types, passive recon, firmware, FCC IDs, imitating VOIP devices, exploiting UPnP and mDNS, UART, JTAG, radio hacking, wifi, LPWAN, smart home and mobile apps. High level overview of what to look for hacking each category, but you&#x27;ll still need prior knowledge.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="powershell automation and scripting for cybersecurity great miriam c. wiesner is a senior security researcher at microsoft with 15+ years in it and security. covers fundamentals, that powershell is oop, execution policy, scripting and variables, event logging and exploits. also covers blue team tools like psgumshoe, powershellarsenal, atomictestharnesses, powerforensics, psscriptanalyzer, revoke-obfuscation, posh-virustotal and jeanalyzer. comes with tasks and solutions." data-tier="great">
+      <img class="cover" src="bookcovers/powershellforpentesting.jpg" alt="PowerShell Automation and Scripting for Cybersecurity cover" loading="lazy">
+      <div class="card-body">
+        <h3>PowerShell Automation and Scripting for Cybersecurity</h3>
+        <p>Miriam C. Wiesner is a senior security researcher at Microsoft with 15+ years in IT and security. Covers fundamentals, that PowerShell is OOP, execution policy, scripting and variables, event logging and exploits. Also covers blue team tools like PSGumshoe, PowerShellArsenal, AtomicTestHarnesses, PowerForensics, PSScriptAnalyzer, Revoke-Obfuscation, Posh-VirusTotal and JEAnalyzer. Comes with tasks and solutions.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="social engineering: the science of human hacking, 2nd edition great christopher hadnagy, founder of social-engineer.org and the sectf at def con. full pretext development questions for corporations and individuals, osint from images, reverse image search, and real tailgating and smish examples. need to actually practice it to get good." data-tier="great">
+      <img class="cover" src="bookcovers/socialengineeringscienofhumanhacking.jpg" alt="Social Engineering: The Science of Human Hacking, 2nd Edition cover" loading="lazy">
+      <div class="card-body">
+        <h3>Social Engineering: The Science of Human Hacking, 2nd Edition</h3>
+        <p>Christopher Hadnagy, founder of social-engineer.org and the SECTF at DEF CON. Full pretext development questions for corporations and individuals, OSINT from images, reverse image search, and real tailgating and SMiSh examples. Need to actually practice it to get good.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="real-world bug hunting great goes over real hackerone reports, what the vuln was, how it was replicated, and what got paid out. kinda dated, reports are from 2014 to 2017." data-tier="great">
+      <img class="cover" src="bookcovers/realworldbughunting.jpg" alt="Real-World Bug Hunting cover" loading="lazy">
+      <div class="card-body">
+        <h3>Real-World Bug Hunting</h3>
+        <p>Goes over real HackerOne reports, what the vuln was, how it was replicated, and what got paid out. Kinda dated, reports are from 2014 to 2017.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="serious cryptography, 2nd edition great goes over different cryptographic elements with examples and breaks it down at a high level." data-tier="great">
+      <img class="cover" src="bookcovers/seriouscryptography.jpg" alt="Serious Cryptography, 2nd Edition cover" loading="lazy">
+      <div class="card-body">
+        <h3>Serious Cryptography, 2nd Edition</h3>
+        <p>Goes over different cryptographic elements with examples and breaks it down at a high level.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the art of assembly language, 2nd edition great quick start on writing a program, anatomy of an hla program, declarations and statements, basic machine instructions, hla standard library modules for strings, threads, tables, math, sockets, and numbering systems. also covers advanced arithmetic, macros, bit manipulation and string instructions. almost 800 pages and very technical." data-tier="great">
+      <img class="cover" src="bookcovers/artofassembly.jpg" alt="The Art of Assembly Language, 2nd Edition cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Art of Assembly Language, 2nd Edition</h3>
+        <p>Quick start on writing a program, anatomy of an HLA program, declarations and statements, basic machine instructions, HLA standard library modules for strings, threads, tables, math, sockets, and numbering systems. Also covers advanced arithmetic, macros, bit manipulation and string instructions. Almost 800 pages and very technical.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="windows internals, part 1 great covers the windows api, .net, processes, threads, jobs, registry, objects. dated but still gives solid examples." data-tier="great">
+      <img class="cover" src="bookcovers/wininter1.jpg" alt="Windows Internals, Part 1 cover" loading="lazy">
+      <div class="card-body">
+        <h3>Windows Internals, Part 1</h3>
+        <p>Covers the Windows API, .NET, processes, threads, jobs, registry, objects. Dated but still gives solid examples.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="windows internals, part 2 great i/o system, storage management, cache manager, file system. same deal as part 1, dated but still gives solid examples." data-tier="great">
+      <img class="cover" src="bookcovers/wininternal2.jpg" alt="Windows Internals, Part 2 cover" loading="lazy">
+      <div class="card-body">
+        <h3>Windows Internals, Part 2</h3>
+        <p>I/O system, storage management, cache manager, file system. Same deal as part 1, dated but still gives solid examples.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="effective threat investigation for soc analysts great mostafa yahia holds gcfa, gcih, ccna and ibm qradar certs. covers powershell, psexec, registry editor, yara, pestudio, procmon and more. email investigation techniques for attachments, vba macros, iso, pdf, rar, zip, bec detection, windows event log logon types and status sub codes, echotrail, lolbas, firewall and web proxy logs. recommended for soc analysts." data-tier="great">
+      <img class="cover" src="bookcovers/effectivethreatinveforsoc.jpg" alt="Effective Threat Investigation for SOC Analysts cover" loading="lazy">
+      <div class="card-body">
+        <h3>Effective Threat Investigation for SOC Analysts</h3>
+        <p>Mostafa Yahia holds GCFA, GCIH, CCNA and IBM QRadar certs. Covers PowerShell, PsExec, Registry Editor, YARA, PEStudio, ProcMon and more. Email investigation techniques for attachments, VBA macros, ISO, PDF, RAR, zip, BEC detection, Windows event log logon types and status sub codes, EchoTrail, LOLBAS, firewall and web proxy logs. Recommended for SOC analysts.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mastering linux security and hardening great donald tevault holds the lpi level 3 security cert and the giac incident handler cert. covers updating rhel, disabling sudo timers, limiting user actions, deleting default users, enforcing strong passwords, security banners, detecting compromised passwords, firewalls, gpg keys and apparmor. a little dated but still holds up against the cis benchmark." data-tier="great">
+      <img class="cover" src="bookcovers/masteringlinuxhardeing.jpg" alt="Mastering Linux Security and Hardening cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mastering Linux Security and Hardening</h3>
+        <p>Donald Tevault holds the LPI Level 3 Security cert and the GIAC Incident Handler cert. Covers updating RHEL, disabling sudo timers, limiting user actions, deleting default users, enforcing strong passwords, security banners, detecting compromised passwords, firewalls, GPG keys and AppArmor. A little dated but still holds up against the CIS benchmark.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="blue team handbook great by don murdoch, holds all the sans certs and cissp, 30 year veteran writing software, even worked at sans. covers reactive and proactive services, malware analysis, netsec monitoring, swot and pestl analysis, soc roles and maturity model, system log codes, windows acls, status codes, firewall codes, logging and continuous monitoring. recommend for every soc analyst." data-tier="great">
+      <img class="cover" src="bookcovers/blueteamhandbook.webp" alt="Blue Team Handbook cover" loading="lazy">
+      <div class="card-body">
+        <h3>Blue Team Handbook</h3>
+        <p>By Don Murdoch, holds all the SANS certs and CISSP, 30 year veteran writing software, even worked at SANS. Covers reactive and proactive services, malware analysis, netsec monitoring, SWOT and PESTL analysis, SOC roles and maturity model, system log codes, Windows ACLs, status codes, firewall codes, logging and continuous monitoring. Recommend for every SOC analyst.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hacking apis great corey ball has 10+ years in cybersecurity, owns apisec, holds oscp, cciso, ceh, cisa, cism, crisc and cgeit. google dorking apis, hidden files and robots.txt, crawling with zap, rate limiting, http methods, stateless vs stateful, rest and graphql, data interchange formats, jwts, hmac, injection, postman and burp. ends with a full api hacking checklist." data-tier="great">
+      <img class="cover" src="bookcovers/hackingapis.jpg" alt="Hacking APIs cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hacking APIs</h3>
+        <p>Corey Ball has 10+ years in cybersecurity, owns Apisec, holds OSCP, CCISO, CEH, CISA, CISM, CRISC and CGEIT. Google dorking APIs, hidden files and robots.txt, crawling with ZAP, rate limiting, HTTP methods, stateless vs stateful, REST and GraphQL, data interchange formats, JWTs, HMAC, injection, Postman and Burp. Ends with a full API hacking checklist.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cyberjutsu great mapping networks, isp, firewall, router, checking cves at every part of the map, nist 800-53 with cm security risk mitigations, stride model, privilege rings, physical locks, insider threats and lolbins. gives debrief examples of real attacks and maps each one back to nist 800-53 controls." data-tier="great">
+      <img class="cover" src="data:image/jpeg;base64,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" alt="Cyberjutsu cover">
+      <div class="card-body">
+        <h3>Cyberjutsu</h3>
+        <p>Mapping networks, ISP, firewall, router, checking CVEs at every part of the map, NIST 800-53 with CM security risk mitigations, STRIDE model, privilege rings, physical locks, insider threats and LOLBins. Gives debrief examples of real attacks and maps each one back to NIST 800-53 controls.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="crypto dictionary great a dictionary covering every crypto term you&amp;#x27;ll run into." data-tier="great">
+      <img class="cover" src="bookcovers/cryptodictionary.jpg" alt="Crypto Dictionary cover" loading="lazy">
+      <div class="card-body">
+        <h3>Crypto Dictionary</h3>
+        <p>A dictionary covering every crypto term you&#x27;ll run into.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="tcp/ip guide great networking fundamentals, protocols, wans, cans, lans, iana, apnic, arin, lacnic, ripe, bits, bytes, octets, characters, osi models, arp replies, subnetting, default gateway, nat. over 1000 pages but very detailed." data-tier="great">
+      <img class="cover" src="bookcovers/tcpip.jpg" alt="TCP/IP Guide cover" loading="lazy">
+      <div class="card-body">
+        <h3>TCP/IP Guide</h3>
+        <p>Networking fundamentals, protocols, WANs, CANs, LANs, IANA, APNIC, ARIN, LACNIC, RIPE, bits, bytes, octets, characters, OSI models, ARP replies, subnetting, default gateway, NAT. Over 1000 pages but very detailed.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cybersecurity for small networks great seth enoka is an it and cybersecurity veteran who&amp;#x27;s worked large complex incidents worldwide. setting up and hardening linux, creating a network map, types of firewalls, asset lists, firewall setup, clamav, security onion and wazuh. great for inventory and basic network setup." data-tier="great">
+      <img class="cover" src="bookcovers/cyberforsmallnetworks.jpg" alt="Cybersecurity for Small Networks cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cybersecurity for Small Networks</h3>
+        <p>Seth Enoka is an IT and cybersecurity veteran who&#x27;s worked large complex incidents worldwide. Setting up and hardening linux, creating a network map, types of firewalls, asset lists, firewall setup, clamav, Security Onion and Wazuh. Great for inventory and basic network setup.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="intro to computer organization great bob plantz got his bs in electrical engineering from uc berkeley specializing in control systems and computers. covers computer subsystems, vim and emacs, data storage, buffers, and what&amp;#x27;s inside the main functions and loops. very technical." data-tier="great">
+      <img class="cover" src="bookcovers/introtocomputerorg.jpg" alt="Intro to Computer Organization cover" loading="lazy">
+      <div class="card-body">
+        <h3>Intro to Computer Organization</h3>
+        <p>Bob Plantz got his BS in electrical engineering from UC Berkeley specializing in control systems and computers. Covers computer subsystems, vim and emacs, data storage, buffers, and what&#x27;s inside the main functions and loops. Very technical.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="osint the authoritative guide great cynthia hetherington is founder and ceo of hetherington group, leads in due diligence, corporate intelligence and cyber investigations. covers exif search, google dorking, and a trick for decoding the base64 filters in facebook search urls to expand date ranges on posts." data-tier="great">
+      <img class="cover" src="bookcovers/osintauthoritativeguide.webp" alt="OSINT the Authoritative Guide cover" loading="lazy">
+      <div class="card-body">
+        <h3>OSINT the Authoritative Guide</h3>
+        <p>Cynthia Hetherington is founder and CEO of Hetherington Group, leads in due diligence, corporate intelligence and cyber investigations. Covers exif search, google dorking, and a trick for decoding the base64 filters in Facebook search URLs to expand date ranges on posts.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="agentic ai for offensive cybersecurity great notes not added yet" data-tier="great">
+      <img class="cover" src="bookcovers/agenticaiforoffsec.jpg" alt="Agentic AI for Offensive Cybersecurity cover" loading="lazy">
+      <div class="card-body">
+        <h3>Agentic AI for Offensive Cybersecurity</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="red team development great notes not added yet" data-tier="great">
+      <img class="cover" src="bookcovers/redteamdevelopment.webp" alt="Red Team Development cover" loading="lazy">
+      <div class="card-body">
+        <h3>Red Team Development</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the art of network penetration testing great notes not added yet" data-tier="great">
+      <div class="cover placeholder">add book cover</div>
+      <div class="card-body">
+        <h3>The Art of Network Penetration Testing</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="evasion engineering great notes not added yet" data-tier="great">
+      <img class="cover" src="bookcovers/evasionengineering.jpg" alt="Evasion Engineering cover" loading="lazy">
+      <div class="card-body">
+        <h3>Evasion Engineering</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the tangled web great history of the web, url breakdown, http protocol breakdown, css, scripts and filters. really good book on the basics of web apps and it&amp;#x27;s short." data-tier="great">
+      <img class="cover" src="bookcovers/TangledWeb.jpg" alt="The Tangled Web cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Tangled Web</h3>
+        <p>History of the web, URL breakdown, HTTP protocol breakdown, CSS, scripts and filters. Really good book on the basics of web apps and it&#x27;s short.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how to hack like a ghost great by sparc flow. breaching the cloud, same series as how to hack like a legend." data-tier="great">
+      <img class="cover" src="bookcovers/hacklikeaghost.jpg" alt="How to Hack Like a Ghost cover" loading="lazy">
+      <div class="card-body">
+        <h3>How to Hack Like a Ghost</h3>
+        <p>By Sparc Flow. Breaching the cloud, same series as How to Hack Like a Legend.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="windows security internals great covers powershell commands, namespaces, objects, memory management, loading libraries, finding apis, hidden registry values, domain trust, rid cycling, gpo, auditpol, kerberos delegation and sid alias mapping. also breaks down powershell&amp;#x27;s core types like int, long, string, double, bool, array and hashtable." data-tier="great">
+      <img class="cover" src="bookcovers/windowssecinternals.jpg" alt="Windows Security Internals cover" loading="lazy">
+      <div class="card-body">
+        <h3>Windows Security Internals</h3>
+        <p>Covers powershell commands, namespaces, objects, memory management, loading libraries, finding APIs, hidden registry values, domain trust, RID cycling, GPO, auditpol, kerberos delegation and SID alias mapping. Also breaks down PowerShell&#x27;s core types like int, long, string, double, bool, array and hashtable.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the art of mac malware great patrick wardle is founder of objective-see, worked at nasa and the nsa. launch agents and daemons, office macros, xcode projects and more, with screenshots of real malware code and examples. need prior knowledge." data-tier="great">
+      <img class="cover" src="bookcovers/artofmacmalwarte.jpg" alt="The Art of Mac Malware cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Art of Mac Malware</h3>
+        <p>Patrick Wardle is founder of Objective-See, worked at NASA and the NSA. Launch agents and daemons, Office macros, Xcode projects and more, with screenshots of real malware code and examples. Need prior knowledge.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="locksport: a hacker&#x27;s guide to lock picking great lockpicking guns, types of locks and cylinders, different pins, magnets and picking tools. lots of pictures." data-tier="great">
+      <img class="cover" src="bookcovers/Locksport_front.webp" alt="Locksport: A Hacker&#x27;s Guide to Lock Picking cover" loading="lazy">
+      <div class="card-body">
+        <h3>Locksport: A Hacker&#x27;s Guide to Lock Picking</h3>
+        <p>Lockpicking guns, types of locks and cylinders, different pins, magnets and picking tools. Lots of pictures.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="go hack yourself great dr. payne holds cissp and ceh, sans giac gpen, grid and grem, tedx speaker with 60k+ students, former nsa codebreaker. revealing passwords with inspect html, physical hacks, iso sticky keys, google dorking, remote hacks, set, dvwa. short book with great quick hack examples." data-tier="great">
+      <img class="cover" src="bookcovers/gohackyourself.jpg" alt="Go Hack Yourself cover" loading="lazy">
+      <div class="card-body">
+        <h3>Go Hack Yourself</h3>
+        <p>Dr. Payne holds CISSP and CEH, SANS GIAC GPEN, GRID and GREM, TedX speaker with 60k+ students, former NSA codebreaker. Revealing passwords with inspect HTML, physical hacks, ISO sticky keys, google dorking, remote hacks, SET, DVWA. Short book with great quick hack examples.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="evasive malware great covers malware types like rats, trojans and droppers, windows internals like kernel and user mode, drivers, processes, threads, windows apis, peb structure, file signatures, floss for decoding obfuscated code, sandboxes like hybrid analysis, cuckoo, cape, hatching triage, unpacme, vt, vmray, intezer, behavioral analysis with procmon, wireshark, fiddler, process hacker, assembly registers and more. 10 out of 10." data-tier="great">
+      <img class="cover" src="bookcovers/evasivemalware.jpg" alt="Evasive Malware cover" loading="lazy">
+      <div class="card-body">
+        <h3>Evasive Malware</h3>
+        <p>Covers malware types like RATs, trojans and droppers, windows internals like kernel and user mode, drivers, processes, threads, windows APIs, PEB structure, file signatures, FLOSS for decoding obfuscated code, sandboxes like Hybrid Analysis, Cuckoo, CAPE, Hatching Triage, UnpacMe, VT, VMRay, Intezer, behavioral analysis with ProcMon, Wireshark, Fiddler, Process Hacker, assembly registers and more. 10 out of 10.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="threat hunting in the cloud great phishing lifecycle, threat modeling, mitre att&amp;amp;ck, maturity models, metrics and kpis, case studies, building cloud defense in depth, logging in azure, creating waf rules, conditional access policy, automated response actions, and the aws five pillars with waf, cloudtrail and cloudwatch. step by step examples with pictures." data-tier="great">
+      <img class="cover" src="bookcovers/threathuntingincloud.jpg" alt="Threat Hunting in the Cloud cover" loading="lazy">
+      <div class="card-body">
+        <h3>Threat Hunting in the Cloud</h3>
+        <p>Phishing lifecycle, threat modeling, MITRE ATT&amp;CK, maturity models, metrics and KPIs, case studies, building cloud defense in depth, logging in Azure, creating WAF rules, conditional access policy, automated response actions, and the AWS Five Pillars with WAF, CloudTrail and CloudWatch. Step by step examples with pictures.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="learn windows powershell in a month of lunches great don jones, mvp at microsoft. opening the powershell ise, understanding versions, cmdlets, aliases, find, error handling, pipeline. gives good examples and has labs to practice." data-tier="great">
+      <img class="cover" src="bookcovers/learnpowershellinmonoflunches.jpg" alt="Learn Windows PowerShell in a Month of Lunches cover" loading="lazy">
+      <div class="card-body">
+        <h3>Learn Windows PowerShell in a Month of Lunches</h3>
+        <p>Don Jones, MVP at Microsoft. Opening the PowerShell ISE, understanding versions, cmdlets, aliases, find, error handling, pipeline. Gives good examples and has labs to practice.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="intelligence-driven (incident response) great different types of intelligence like osint, imint, masint, geoint, lessons learned, f3ead cycle, pyramid of pain, malware reports, rfi process. need prior knowledge." data-tier="great">
+      <img class="cover" src="bookcovers/intellgiencedrivenincidentresponse.jpg" alt="Intelligence-Driven (Incident Response) cover" loading="lazy">
+      <div class="card-body">
+        <h3>Intelligence-Driven (Incident Response)</h3>
+        <p>Different types of intelligence like OSINT, IMINT, MASINT, GEOINT, lessons learned, F3EAD cycle, pyramid of pain, malware reports, RFI process. Need prior knowledge.</p>
+      </div>
+    </div>
+      </div>
+    </section>
+    <section class="tier tier-good" id="good">
+      <div class="tier-head">
+        <h2>GOOD</h2>
+        <span class="tier-sub">solid, worth your time</span>
+        <span class="tier-count">37 books</span>
+      </div>
+      <div class="grid">
+        
+    <div class="card" data-search="zseano&#x27;s methodology good he (zseano) submitted over 600 bugs. covers google dorking and tools to use, gives good resources. only 71 pages." data-tier="good">
+      <img class="cover" src="bookcovers/zseanosmethodology.jpg" alt="Zseano&#x27;s Methodology cover" loading="lazy">
+      <div class="card-body">
+        <h3>Zseano&#x27;s Methodology</h3>
+        <p>He (Zseano) submitted over 600 bugs. Covers google dorking and tools to use, gives good resources. Only 71 pages.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="unauthorised access good by wil allsopp, foreword by kevin mitnick. covers lock picking, info gathering, hacking wireless, how to scope an engagement, badge types, different lock types and data acquisition with helix. good book but you want to be efficiently skilled before leaning on the resources." data-tier="good">
+      <img class="cover" src="bookcovers/unauthaccess.jpg" alt="Unauthorised Access cover" loading="lazy">
+      <div class="card-body">
+        <h3>Unauthorised Access</h3>
+        <p>By Wil Allsopp, foreword by Kevin Mitnick. Covers lock picking, info gathering, hacking wireless, how to scope an engagement, badge types, different lock types and data acquisition with HELIX. Good book but you want to be efficiently skilled before leaning on the resources.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="advanced penetration testing good by wil allsopp. checking for apt signs, vba macro payload delivery with msfvenom vbcode generation, avoiding shellcode, dual stager setups, c2 basics, creating pretext, invoke-stealthhunter, vuln services, adobe and jar exploits. only 300 pages so it won&amp;#x27;t make you advanced, but you&amp;#x27;ll know the techniques." data-tier="good">
+      <img class="cover" src="bookcovers/advancedpentesting.jpg" alt="Advanced Penetration Testing cover" loading="lazy">
+      <div class="card-body">
+        <h3>Advanced Penetration Testing</h3>
+        <p>By Wil Allsopp. Checking for APT signs, VBA macro payload delivery with msfvenom vbcode generation, avoiding shellcode, dual stager setups, C2 basics, creating pretext, invoke-stealthhunter, vuln services, Adobe and jar exploits. Only 300 pages so it won&#x27;t make you advanced, but you&#x27;ll know the techniques.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="web penetration testing with kali linux good wayback machine, shodan, google hacking, nmap, vega vuln scanner, zap, set, nessus, ettercap, sqlmap, beef, burp. pretty dated from 2013 but still has good tools and examples that hold up today." data-tier="good">
+      <img class="cover" src="bookcovers/webpentestinfwithkali.jpg" alt="Web Penetration Testing with Kali Linux cover" loading="lazy">
+      <div class="card-body">
+        <h3>Web Penetration Testing with Kali Linux</h3>
+        <p>Wayback Machine, Shodan, google hacking, nmap, Vega vuln scanner, ZAP, SET, Nessus, Ettercap, sqlmap, BeEF, Burp. Pretty dated from 2013 but still has good tools and examples that hold up today.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="pentesting with kali nethunter good gerald tripp roybal iii holds gpen and cissp. setting up the device and unlocking the bootloader, using magisk for root, basic things to look for attacking an android app. pretty decent but more writing than images." data-tier="good">
+      <img class="cover" src="bookcovers/penetrationtestingwithkalinethunter.jpg" alt="Pentesting with Kali NetHunter cover" loading="lazy">
+      <div class="card-body">
+        <h3>Pentesting with Kali NetHunter</h3>
+        <p>Gerald Tripp Roybal III holds GPEN and CISSP. Setting up the device and unlocking the bootloader, using Magisk for root, basic things to look for attacking an android app. Pretty decent but more writing than images.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="rtfm (red team field manual) good nmap cheatsheet, wireshark display filters, tcpdump, linux commands, windows commands." data-tier="good">
+      <img class="cover" src="bookcovers/rtfm.jpg" alt="RTFM (Red Team Field Manual) cover" loading="lazy">
+      <div class="card-body">
+        <h3>RTFM (Red Team Field Manual)</h3>
+        <p>NMAP cheatsheet, wireshark display filters, tcpdump, linux commands, windows commands.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="btfm (blue team field manual) good identify, protect, respond, incident management checklist. nmap commands, nbtstat, netdom, smbtree, linux commands, sc query, reg add, iptables, applocker, tcpdump, tshark, openssl, snort, auditpol, wmic, rkhunter, sigcheck, hex conversion and a remediation checklist." data-tier="good">
+      <img class="cover" src="data:image/jpeg;base64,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vZSTWp4fJGksbRyorowwysMgivP/ABLov9l3AeHJtZSdmeqH+6f6V7//AMKyuv8AoKw/9+D/APFV5/430e1SyurO3v475o1L+ZHHtVXXnAJJz6ZHHNXWdLERfK9URR9pQkuZaM8moooryj1AooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAOx8BMPKvU/iDIfw5rudH1e90a6FzYTFG/iU8q49GHf+fpXlnhfUV0/U1MrYhlHluSeBnofwP8AWvR4o3mlSKJd0jsFRfUngCvWwkozo8r6HlYuMo1eZdT3Tw/qZ1jSLe/MJhMoOUJzggkce3FaNc9qWsad4S0i2tpW3yxQqkMCH5nwMZ9h7n9TWP4a8fw3s5ttYSO1kdv3Uqn5Dnopz0Pv0PtXn+xnJOcVod/toxajJ6mF458U3t5eXOlwhra1hcxyLn5pSOuT/d9u/f0HE3TLHazO2AqxsT9AK7P4m2ItvEC3SD5LuINn1ZflP6bfzrzPxhqC2umm3Rv3tx8uO4Xuf6fjXpU5Qhh+ZdvxPPnGc6/K+5wNFFFeOesFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAV1/hHxjJpNxb/awHEBzDKw3bCOmR3wcEfTvXIUVcKkoO6InCM1Znrf9ojVZXu/tf2qSQ5aTfuJ+v8AhSngEk4A615IrMpDKSCOhBp8k80oxJK7j0Zia7Vj7K3KcbwN3fmPS9c8bJBpkWnPOLw275gQHPlcYKlv7vTj2HSvOL68mvrl7i5fc7fkB6D2qvRXJVrSqeSOqnRjT23CiiisjUKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKWkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKltZVhuElZd2z5gPftn2zioqKANM3tjuZ1tPmJ4BAwBuz/LinRatHHHJH9mUqzsV6fKpI46em786yqKd2KxrHUrPI22MYHceWp7f40i6lbKLbFuwaCUvnI5BJJGB+H5VlUUczCxqXOo2syP/AKIu9g3zEDIJzg579R/+vmke+tJJFeS3dsMTsOMAH+EHHQDOKzKKLsdjQu7y2mtzHFarE+c7gq9PTpWfRRSAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z" alt="BTFM (Blue Team Field Manual) cover">
+      <div class="card-body">
+        <h3>BTFM (Blue Team Field Manual)</h3>
+        <p>Identify, protect, respond, incident management checklist. Nmap commands, nbtstat, netdom, smbtree, linux commands, sc query, reg add, iptables, AppLocker, tcpdump, tshark, openssl, snort, auditpol, wmic, rkhunter, sigcheck, hex conversion and a remediation checklist.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how to investigate like a rockstar good a scenario-based book on how a root cause was found using sift, linux analysis, a dump tool and a bunch of other detailed methods with screenshots. good but advanced." data-tier="good">
+      <img class="cover" src="bookcovers/howtoinvestigaelikearockstar.jpg" alt="How to Investigate Like a Rockstar cover" loading="lazy">
+      <div class="card-body">
+        <h3>How to Investigate Like a Rockstar</h3>
+        <p>A scenario-based book on how a root cause was found using SIFT, linux analysis, a dump tool and a bunch of other detailed methods with screenshots. Good but advanced.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how to hack like a god good goal is to install a backdoor, ssh in, capture hashes using shodan, and use empire for c2, with everyone doing separate parts of the chain. good but you need prior knowledge." data-tier="good">
+      <img class="cover" src="bookcovers/howtolikeagod.jpg" alt="How to Hack Like a God cover" loading="lazy">
+      <div class="card-body">
+        <h3>How to Hack Like a God</h3>
+        <p>Goal is to install a backdoor, SSH in, capture hashes using Shodan, and use Empire for C2, with everyone doing separate parts of the chain. Good but you need prior knowledge.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="where wizards stay up late good 193 pages of people stories about the origins of the internet. more of a biography style read." data-tier="good">
+      <img class="cover" src="bookcovers/wherewizardstayuplate.jpg" alt="Where Wizards Stay Up Late cover" loading="lazy">
+      <div class="card-body">
+        <h3>Where Wizards Stay Up Late</h3>
+        <p>193 pages of people stories about the origins of the internet. More of a biography style read.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hack the cybersecurity interview good greatness, strengths, weaknesses, the hack method (how, analyze, collect, know), managing stress, knowing your goals. soc analyst, pentester, digital forensics analyst, security analyst and grc interview questions and answers. decent, not sure it&amp;#x27;ll actually land you the job though." data-tier="good">
+      <img class="cover" src="bookcovers/hackthecyberinterview.jpg" alt="Hack the Cybersecurity Interview cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hack the Cybersecurity Interview</h3>
+        <p>Greatness, strengths, weaknesses, the HACK method (how, analyze, collect, know), managing stress, knowing your goals. SOC analyst, pentester, digital forensics analyst, security analyst and GRC interview questions and answers. Decent, not sure it&#x27;ll actually land you the job though.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="pentesting active directory and windows-based infrastructure good denis has 10+ years experience and an array of certs from oscp to gxpn. invokeuserowa, msfconsole scanner for exchange_proxylogon, proxynotshellrce, printnightmare, sharpview, bloodhound." data-tier="good">
+      <img class="cover" src="bookcovers/pentestingactivedirectoryandwinbasedinf.jpg" alt="Pentesting Active Directory and Windows-Based Infrastructure cover" loading="lazy">
+      <div class="card-body">
+        <h3>Pentesting Active Directory and Windows-Based Infrastructure</h3>
+        <p>Denis has 10+ years experience and an array of certs from OSCP to GXPN. InvokeUserOWA, msfconsole scanner for exchange_proxylogon, proxynotshellrce, printnightmare, SharpView, bloodhound.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cloud penetration testing good kim crawley, cissp, has written for at&amp;amp;t cybersecurity, blackberry, venafi, sophos and more. covers enumeration and cloud benchmark tests across aws, azure and gcp. cloudfrunt, redboto, docker desktop, scoutsuite, mfasweep, kube-hunter, gcpbucketbrute, prowler, pacu, weirdaal, buckethead and more. good but needs practice to actually get better with the tools." data-tier="good">
+      <img class="cover" src="bookcovers/cloudpenetrationtestong.jpg" alt="Cloud Penetration Testing cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cloud Penetration Testing</h3>
+        <p>Kim Crawley, CISSP, has written for AT&amp;T Cybersecurity, BlackBerry, Venafi, Sophos and more. Covers enumeration and cloud benchmark tests across AWS, Azure and GCP. CloudFrunt, Redboto, Docker Desktop, ScoutSuite, MFASweep, kube-hunter, GCPBucketBrute, Prowler, Pacu, WeirdAAL, Buckethead and more. Good but needs practice to actually get better with the tools.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="pentesting azure applications good matt burrough is a senior pentester on a corporate red team. authorization in asm, using mimikatz, finding saved arm tokens, azure cli, arm scripts, examining storage access keys. decent but didn&amp;#x27;t feel super helpful on a first pass." data-tier="good">
+      <img class="cover" src="bookcovers/pentestingazureapplications.jpg" alt="Pentesting Azure Applications cover" loading="lazy">
+      <div class="card-body">
+        <h3>Pentesting Azure Applications</h3>
+        <p>Matt Burrough is a senior pentester on a corporate red team. Authorization in ASM, using mimikatz, finding saved ARM tokens, azure cli, ARM scripts, examining storage access keys. Decent but didn&#x27;t feel super helpful on a first pass.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="silence on the wire good michal zalewski is a self-taught infosec researcher and prolific bug hunter. how external devices communicate, keyboards, math, tcp/ip transmission, the osi model, vulnerabilities and exploits. very technical, need prior knowledge." data-tier="good">
+      <img class="cover" src="bookcovers/silenceonthewire.jpg" alt="Silence on the Wire cover" loading="lazy">
+      <div class="card-body">
+        <h3>Silence on the Wire</h3>
+        <p>Michal Zalewski is a self-taught infosec researcher and prolific bug hunter. How external devices communicate, keyboards, math, TCP/IP transmission, the OSI model, vulnerabilities and exploits. Very technical, need prior knowledge.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="practical threat detection engineering good megan roddie has a background spanning incident response to threat intelligence, now a detection engineer and sans instructor. cyber kill chain, technical stack, setting up elastic agents and sysmon, and real detection rule writeups with mitre ttps mapped. need to practice to get better with it." data-tier="good">
+      <img class="cover" src="bookcovers/practicalthreatdeteceng.jpg" alt="Practical Threat Detection Engineering cover" loading="lazy">
+      <div class="card-body">
+        <h3>Practical Threat Detection Engineering</h3>
+        <p>Megan Roddie has a background spanning incident response to threat intelligence, now a detection engineer and SANS instructor. Cyber kill chain, technical stack, setting up Elastic agents and Sysmon, and real detection rule writeups with MITRE TTPs mapped. Need to practice to get better with it.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how ai works good ronald t. kneusel has worked in machine learning since 2003, phd from university of colorado boulder. covers the history of ai and the basic training loop (gather data, pick a model, train, repeat, deploy). good but a lot of math." data-tier="good">
+      <img class="cover" src="bookcovers/howaiworks.jpg" alt="How AI Works cover" loading="lazy">
+      <div class="card-body">
+        <h3>How AI Works</h3>
+        <p>Ronald T. Kneusel has worked in machine learning since 2003, PhD from University of Colorado Boulder. Covers the history of AI and the basic training loop (gather data, pick a model, train, repeat, deploy). Good but a lot of math.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="crafting the infosec playbook good covers evading mitigation with fast flux dns, and walks through real alert analysis for things like bitcoin mining traffic on port 3333. good but needs supplemental info to round it out." data-tier="good">
+      <img class="cover" src="bookcovers/craftinginfosecplayb.jpg" alt="Crafting the InfoSec Playbook cover" loading="lazy">
+      <div class="card-body">
+        <h3>Crafting the InfoSec Playbook</h3>
+        <p>Covers evading mitigation with fast flux DNS, and walks through real alert analysis for things like bitcoin mining traffic on port 3333. Good but needs supplemental info to round it out.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cloud forensics demystified good ganesh ramakrishnan is a senior manager at kpmg canada&amp;#x27;s incident response team, 12+ years of ir experience, cissp, sans gcfa and gnfa. covers the evolution of cloud going back to 1960s darpa, private vs public vs hybrid cloud, glba and other laws, exploring gcp and aws with screenshots, and data acquisition tools like velociraptor, rekall, magnet axiom, arkime and shimcache." data-tier="good">
+      <img class="cover" src="bookcovers/cloudforensicsdym.jpg" alt="Cloud Forensics Demystified cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cloud Forensics Demystified</h3>
+        <p>Ganesh Ramakrishnan is a senior manager at KPMG Canada&#x27;s Incident Response team, 12+ years of IR experience, CISSP, SANS GCFA and GNFA. Covers the evolution of cloud going back to 1960s DARPA, private vs public vs hybrid cloud, GLBA and other laws, exploring GCP and AWS with screenshots, and data acquisition tools like Velociraptor, Rekall, Magnet AXIOM, Arkime and ShimCache.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the foundations of threat hunting good chad maurice has led red teams in physical and network security assessments, oscp, cissp. decent basics on mitre att&amp;amp;ck and why you&amp;#x27;d hunt, not much on process but some good tool coverage." data-tier="good">
+      <img class="cover" src="bookcovers/foundationsofthreathunting.jpg" alt="The Foundations of Threat Hunting cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Foundations of Threat Hunting</h3>
+        <p>Chad Maurice has led red teams in physical and network security assessments, OSCP, CISSP. Decent basics on MITRE ATT&amp;CK and why you&#x27;d hunt, not much on process but some good tool coverage.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cybersecurity and cyberwar good notes not added yet" data-tier="good">
+      <img class="cover" src="bookcovers/cybersecandcyberwar.webp" alt="Cybersecurity and Cyberwar cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cybersecurity and Cyberwar</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cybersecurity tabletop exercises from planning good robert lelewski has 20 years in it, digital forensics, incident response and risk management, holds issmp, cisa, cism, crisc, cipm, cdpse and gcih. walks through choosing a topic and scenario, who needs to be involved, what to add to the ir plan, and a full set of questions to shape a tabletop exercise. decent, more on the managerial side, no pictures." data-tier="good">
+      <img class="cover" src="bookcovers/cybersectabletopexec.jpg" alt="Cybersecurity Tabletop Exercises from Planning cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cybersecurity Tabletop Exercises from Planning</h3>
+        <p>Robert Lelewski has 20 years in IT, digital forensics, incident response and risk management, holds ISSMP, CISA, CISM, CRISC, CIPM, CDPSE and GCIH. Walks through choosing a topic and scenario, who needs to be involved, what to add to the IR plan, and a full set of questions to shape a tabletop exercise. Decent, more on the managerial side, no pictures.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hacking voip good voip basics, sip security, rtp, iax security, attacking voip infrastructure. pretty dated but still has reasonable stuff in it." data-tier="good">
+      <img class="cover" src="bookcovers/hackingvoio.jpg" alt="Hacking VOIP cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hacking VOIP</h3>
+        <p>VOIP basics, SIP security, RTP, IAX security, attacking VOIP infrastructure. Pretty dated but still has reasonable stuff in it.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hacking with python good basic python commands, setting up a c2 and ssh botnet, finding user locations, finding deleted files, finding login web pages. good quick read, 92 pages with solid examples." data-tier="good">
+      <img class="cover" src="bookcovers/hackingwithpython.webp" alt="Hacking with Python cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hacking with Python</h3>
+        <p>Basic python commands, setting up a C2 and SSH botnet, finding user locations, finding deleted files, finding login web pages. Good quick read, 92 pages with solid examples.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how cybersecurity really works good cia triad, public vs private ip, phishing, vishing, macos basics." data-tier="good">
+      <img class="cover" src="bookcovers/howcyberreallyworks.webp" alt="How Cybersecurity Really Works cover" loading="lazy">
+      <div class="card-body">
+        <h3>How Cybersecurity Really Works</h3>
+        <p>CIA triad, public vs private IP, phishing, vishing, macOS basics.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="ransomware: understand, prevent, recover good cves, different case studies, network segmentation, honeyfiles. pretty good overall." data-tier="good">
+      <img class="cover" src="bookcovers/ransomwareunderstandprevent.jpg" alt="Ransomware: Understand, Prevent, Recover cover" loading="lazy">
+      <div class="card-body">
+        <h3>Ransomware: Understand, Prevent, Recover</h3>
+        <p>CVEs, different case studies, network segmentation, honeyfiles. Pretty good overall.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="privilege escalation techniques good alexis ahmed has 7+ years in pentesting, started as a linux sysadmin, founder of hackersploit, holds ceh, sec+, oscp. defines kernel, rings, drivers, enumerating access tokens, passwords, hotfixes. sets up a lab with metasploitable3, covers metasploit fundamentals, dll hijacking, potato attacks, winpeas, linpeas, autoruns exploit suggester, suid and some av bypass. great for beginners, 13 chapters." data-tier="good">
+      <img class="cover" src="bookcovers/privesctechnique.jpg" alt="Privilege Escalation Techniques cover" loading="lazy">
+      <div class="card-body">
+        <h3>Privilege Escalation Techniques</h3>
+        <p>Alexis Ahmed has 7+ years in pentesting, started as a linux sysadmin, founder of HackerSploit, holds CEH, Sec+, OSCP. Defines kernel, rings, drivers, enumerating access tokens, passwords, hotfixes. Sets up a lab with Metasploitable3, covers metasploit fundamentals, DLL hijacking, potato attacks, WinPEAS, LinPEAS, autoruns exploit suggester, suid and some AV bypass. Great for beginners, 13 chapters.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="practical social engineering good joe gray covers pretext and phishing with a customized tool set including spiderfoot, recon-ng, metasploit, metagoofil, theharvester, sherlock and whatsmyname. building wordlists with pwdlogy, setting up a digitalocean droplet and ssh key pair, and discovering phishes with phishtank. comes with a scoping worksheet, still need practice to get good." data-tier="good">
+      <img class="cover" src="bookcovers/practicalsocialengineering.jpg" alt="Practical Social Engineering cover" loading="lazy">
+      <div class="card-body">
+        <h3>Practical Social Engineering</h3>
+        <p>Joe Gray covers pretext and phishing with a customized tool set including SpiderFoot, Recon-ng, Metasploit, Metagoofil, theHarvester, Sherlock and WhatsMyName. Building wordlists with Pwdlogy, setting up a DigitalOcean droplet and SSH key pair, and discovering phishes with PhishTank. Comes with a scoping worksheet, still need practice to get good.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="practical ai security good harriet farlow is ceo of mileva security labs, phd in adversarial machine learning, defcon speaker. covers the history of neural networks from the perceptron onward, threat modeling with mitre atlas, multi-agent risk with maestro, prompt injection and jailbreaking, and microsoft&amp;#x27;s pyrit toolkit for automated red teaming of language models. most examples are in python." data-tier="good">
+      <img class="cover" src="bookcovers/practicalaisec.jpg" alt="Practical AI Security cover" loading="lazy">
+      <div class="card-body">
+        <h3>Practical AI Security</h3>
+        <p>Harriet Farlow is CEO of Mileva Security Labs, PhD in adversarial machine learning, Defcon speaker. Covers the history of neural networks from the Perceptron onward, threat modeling with MITRE ATLAS, multi-agent risk with MAESTRO, prompt injection and jailbreaking, and Microsoft&#x27;s PyRIT toolkit for automated red teaming of language models. Most examples are in python.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hack leaks and revelations good device encryption with bitlocker, veracrypt, filevault, encrypting usbs, downloading datasets with bittorrent, managing packages on windows and macos, standing up a vps and docker, running wordpress, working with email dumps (.eml, .pst, .mbox), blueleaks data, and organizing it all in csv." data-tier="good">
+      <img class="cover" src="bookcovers/hacksleaksandrevelation.jpg" alt="Hack Leaks and Revelations cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hack Leaks and Revelations</h3>
+        <p>Device encryption with BitLocker, VeraCrypt, FileVault, encrypting USBs, downloading datasets with BitTorrent, managing packages on windows and macOS, standing up a VPS and docker, running wordpress, working with email dumps (.eml, .pst, .mbox), BlueLeaks data, and organizing it all in CSV.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="social engineering cookbook: 100 recipes good manish sharma holds ceh, chfi, ecsa, lpt. a recipe style walkthrough of link retrieval from specific sites, shellphish, nexphisher, zphisher, beef, octoparse, snov email finder, leakcheck, leakpeek, buzzsumo, smishing with globfone, radarbo, billcipher, flightaware, exiftool, maltego, geoguessr, infoga, httrack, shodan, cewl, metagoofil, recon-ng and knowbe4 phishing tests." data-tier="good">
+      <img class="cover" src="bookcovers/socialengcookbook.jpg" alt="Social Engineering Cookbook: 100 Recipes cover" loading="lazy">
+      <div class="card-body">
+        <h3>Social Engineering Cookbook: 100 Recipes</h3>
+        <p>Manish Sharma holds CEH, CHFI, ECSA, LPT. A recipe style walkthrough of link retrieval from specific sites, Shellphish, Nexphisher, Zphisher, BeEF, Octoparse, Snov email finder, leakcheck, leakpeek, BuzzSumo, smishing with Globfone, Radarbo, BillCipher, FlightAware, exiftool, Maltego, GeoGuessr, Infoga, httrack, Shodan, CEWL, Metagoofil, Recon-ng and KnowBe4 phishing tests.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="gray hat c# / python / ruby / go good python section covers installing an ide, writing a tcp server and proxy, scapy for stealing email creds, bruteforcing directories, building a trojan, keylogger, priv esc and code injection. bash section covers env variables, shebangs, debugging, portscanners, banner grabbing, nuclei, nmap, ffuf, netcat listeners, webshells, pwncat and mimipenguin. go section builds a tcp proxy, interacts with metasploit, builds a keylogger over websockets and a rat. c# section builds an xss and sqli finder and automates nessus, openvas, nexpose and sqlmap." data-tier="good">
+      <img class="cover" src="bookcovers/grayhatcsharp.jpg" alt="Gray Hat C# / Python / Ruby / Go cover" loading="lazy">
+      <div class="card-body">
+        <h3>Gray Hat C# / Python / Ruby / Go</h3>
+        <p>Python section covers installing an IDE, writing a TCP server and proxy, Scapy for stealing email creds, bruteforcing directories, building a trojan, keylogger, priv esc and code injection. Bash section covers env variables, shebangs, debugging, portscanners, banner grabbing, nuclei, nmap, ffuf, netcat listeners, webshells, pwncat and MimiPenguin. Go section builds a TCP proxy, interacts with metasploit, builds a keylogger over websockets and a RAT. C# section builds an XSS and SQLi finder and automates Nessus, OpenVAS, Nexpose and sqlmap.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="graphql hacking good nick aleks is senior director of security at wealthsimple and founder of defcon toronto. setting up a graphql security lab, damn vulnerable graphql app, nmap, crackql, graphql-cop, eyewitness, commix, and the graphw00f fingerprinting tool." data-tier="good">
+      <img class="cover" src="bookcovers/blackhatgraphql.jpg" alt="GraphQL Hacking cover" loading="lazy">
+      <div class="card-body">
+        <h3>GraphQL Hacking</h3>
+        <p>Nick Aleks is senior director of security at Wealthsimple and founder of DEFCON Toronto. Setting up a GraphQL security lab, Damn Vulnerable GraphQL App, nmap, crackql, graphql-cop, eyewitness, commix, and the graphw00f fingerprinting tool.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="automate the boring stuff with python good al sweigart, software developer and tech author. python basics, variables, lists, functions, regex, organizing files, web scraping, and sending texts and emails through twilio including full setup for an account, sid, auth token and the twiliorestclient code." data-tier="good">
+      <img class="cover" src="bookcovers/automateboringstuffwith.webp" alt="Automate the Boring Stuff with Python cover" loading="lazy">
+      <div class="card-body">
+        <h3>Automate the Boring Stuff with Python</h3>
+        <p>Al Sweigart, software developer and tech author. Python basics, variables, lists, functions, regex, organizing files, web scraping, and sending texts and emails through Twilio including full setup for an account, SID, auth token and the TwilioRestClient code.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="antivirus bypass techniques good nir yehoshua is an israeli security researcher with 8+ years across vulnerability research, malware analysis, reverse engineering, pentesting and ir, worked at mcafee, intel, bitdefender. malware types like rootkits, worms, downloaders and pups, dynamic and heuristic engines, c2 over reverse and bind shells, jujubox sandbox reporting, and process doppelganging technique for bypassing av." data-tier="good">
+      <img class="cover" src="bookcovers/antivirusbypasstechniques.jpg" alt="Antivirus Bypass Techniques cover" loading="lazy">
+      <div class="card-body">
+        <h3>Antivirus Bypass Techniques</h3>
+        <p>Nir Yehoshua is an Israeli security researcher with 8+ years across vulnerability research, malware analysis, reverse engineering, pentesting and IR, worked at McAfee, Intel, Bitdefender. Malware types like rootkits, worms, downloaders and PUPs, dynamic and heuristic engines, C2 over reverse and bind shells, Jujubox sandbox reporting, and process doppelganging technique for bypassing AV.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="a bug hunter&#x27;s diary good bug hunting definitions, different software vulnerabilities, vulnerable code locations, fuzzing, memory errors across windows, linux, solaris, mac os x and ios with windbg, ollydbg, gdb and mdb. dated but gives real examples of how vulns were found in code, like real cves." data-tier="good">
+      <img class="cover" src="bookcovers/BugHunter.jpg" alt="A Bug Hunter&#x27;s Diary cover" loading="lazy">
+      <div class="card-body">
+        <h3>A Bug Hunter&#x27;s Diary</h3>
+        <p>Bug hunting definitions, different software vulnerabilities, vulnerable code locations, fuzzing, memory errors across Windows, Linux, Solaris, Mac OS X and iOS with WinDbg, OllyDbg, GDB and MDB. Dated but gives real examples of how vulns were found in code, like real CVEs.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mastering embedded linux good covers the gnu toolchain, cpp, elfedit, gcc/g++, gcov, gdb, gprof, ld, nm, objcopy, objdump, readelf, strip, the c library components, toolchains, bootloaders, and configuring and building the kernel. very technical." data-tier="good">
+      <img class="cover" src="bookcovers/masteringembeddedlinux.webp" alt="Mastering Embedded Linux cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mastering Embedded Linux</h3>
+        <p>Covers the GNU toolchain, cpp, elfedit, gcc/g++, gcov, gdb, gprof, ld, nm, objcopy, objdump, readelf, strip, the C library components, toolchains, bootloaders, and configuring and building the kernel. Very technical.</p>
+      </div>
+    </div>
+      </div>
+    </section>
+    <section class="tier tier-decent" id="decent">
+      <div class="tier-head">
+        <h2>DECENT</h2>
+        <span class="tier-sub">okay, has some use but not essential</span>
+        <span class="tier-count">23 books</span>
+      </div>
+      <div class="grid">
+        
+    <div class="card" data-search="we are bellingcat decent a book about conspiracy, war and digital justice." data-tier="decent">
+      <img class="cover" src="bookcovers/wearebell.webp" alt="We Are Bellingcat cover" loading="lazy">
+      <div class="card-body">
+        <h3>We Are Bellingcat</h3>
+        <p>A book about conspiracy, war and digital justice.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="trojan horse decent mark works at microsoft. good story with real dates, times and locations tracking a virus." data-tier="decent">
+      <img class="cover" src="bookcovers/trojanhorse.jpg" alt="Trojan Horse cover" loading="lazy">
+      <div class="card-body">
+        <h3>Trojan Horse</h3>
+        <p>Mark works at Microsoft. Good story with real dates, times and locations tracking a virus.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="threat modeling (stride) decent no images, all reading. okay but not that interesting." data-tier="decent">
+      <img class="cover" src="bookcovers/threatmodelingwebp.webp" alt="Threat Modeling (STRIDE) cover" loading="lazy">
+      <div class="card-body">
+        <h3>Threat Modeling (STRIDE)</h3>
+        <p>No images, all reading. Okay but not that interesting.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the hardware hacker decent writer visited china, went inside factories, covers marketing and building his own laptop. okay but not that helpful for actually learning." data-tier="decent">
+      <img class="cover" src="bookcovers/thehardwarehacker.jpg" alt="The Hardware Hacker cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Hardware Hacker</h3>
+        <p>Writer visited China, went inside factories, covers marketing and building his own laptop. Okay but not that helpful for actually learning.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="ai under attack decent author is a cloud architect at palo alto. prompt injection examples, risk scoring, control selection, attack terms like etl, rag, jailbreak techniques, rag poisoning paths." data-tier="decent">
+      <img class="cover" src="bookcovers/aiunderattackbook.jpg" alt="AI Under Attack cover" loading="lazy">
+      <div class="card-body">
+        <h3>AI Under Attack</h3>
+        <p>Author is a cloud architect at Palo Alto. Prompt injection examples, risk scoring, control selection, attack terms like ETL, RAG, jailbreak techniques, RAG poisoning paths.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="malware analysis techniques decent by dylan barker, spoken at bsides, 10 years experience, wrote articles for crowdstrike. creating a malware analysis environment with flare, collecting strings, vt lookups, file hashes, static and dynamic analysis, anyrun, hybrid analysis, cuckoo, dissecting pes with ghidra, apatedns, vbsedit for obfuscated vbs. gives high level challenge overviews." data-tier="decent">
+      <img class="cover" src="data:image/jpeg;base64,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" alt="Malware Analysis Techniques cover">
+      <div class="card-body">
+        <h3>Malware Analysis Techniques</h3>
+        <p>By Dylan Barker, spoken at BSides, 10 years experience, wrote articles for Crowdstrike. Creating a malware analysis environment with Flare, collecting strings, VT lookups, file hashes, static and dynamic analysis, AnyRun, Hybrid Analysis, Cuckoo, dissecting PEs with Ghidra, ApateDNS, VBSEdit for obfuscated VBS. Gives high level challenge overviews.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="how to hack like a pornstar, 2nd edition decent a step by step process for breaking into a bank (or any company really)." data-tier="decent">
+      <img class="cover" src="bookcovers/hacklikeapstar.jpg" alt="How to Hack Like a Pornstar, 2nd Edition cover" loading="lazy">
+      <div class="card-body">
+        <h3>How to Hack Like a Pornstar, 2nd Edition</h3>
+        <p>A step by step process for breaking into a bank (or any company really).</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mastering modern web penetration testing decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/masteringmodernwebpenetsting.jpg" alt="Mastering Modern Web Penetration Testing cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mastering Modern Web Penetration Testing</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="python one-liners decent christian mayer runs the python site finxter.com. reading files, lambda functions, regex." data-tier="decent">
+      <img class="cover" src="bookcovers/pythononeliners.jpg" alt="Python One-Liners cover" loading="lazy">
+      <div class="card-body">
+        <h3>Python One-Liners</h3>
+        <p>Christian Mayer runs the Python site finxter.com. Reading files, lambda functions, regex.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the cybersecurity playbook for modern enterprises decent jeremy was a foundational architect at intelisecure&amp;#x27;s data protection and ueba service." data-tier="decent">
+      <img class="cover" src="bookcovers/cybersecplaybookformodernentri.webp" alt="The Cybersecurity Playbook for Modern Enterprises cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Cybersecurity Playbook for Modern Enterprises</h3>
+        <p>Jeremy was a foundational architect at InteliSecure&#x27;s data protection and UEBA service.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="we are anonymous decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/weareanonmyousbook.jpg" alt="We Are Anonymous cover" loading="lazy">
+      <div class="card-body">
+        <h3>We Are Anonymous</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="head first c decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/headfirstc.jpg" alt="Head First C cover" loading="lazy">
+      <div class="card-body">
+        <h3>Head First C</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="the car hacker&#x27;s handbook decent craig smith, founder of hive13 hackerspace and open garages, has worked for several auto manufacturers. threat modeling for physical keypad access, signals, audio input, ports, motion sensors with the dread model, can bus protocol with pwm and vpm protocols, flexray, obd ports, candump, icsim, ecu hacking, jtag, chipwhisperer, infotainment and v2v communication. need prior knowledge." data-tier="decent">
+      <img class="cover" src="bookcovers/thecarhackershandbook.jpg" alt="The Car Hacker&#x27;s Handbook cover" loading="lazy">
+      <div class="card-body">
+        <h3>The Car Hacker&#x27;s Handbook</h3>
+        <p>Craig Smith, founder of Hive13 Hackerspace and Open Garages, has worked for several auto manufacturers. Threat modeling for physical keypad access, signals, audio input, ports, motion sensors with the DREAD model, CAN bus protocol with PWM and VPM protocols, FlexRay, OBD ports, candump, ICSim, ECU hacking, JTAG, chipwhisperer, infotainment and V2V communication. Need prior knowledge.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="network security hacks decent author has a cs degree, works on snort wireless. scanning for suid programs, restricting syscalls, locking down the kernel, encrypting folders, event logs, auditing, detecting arp spoofing, blocking os fingerprinting, snort intrusion detection, honeypot logging and rootkit scanning." data-tier="decent">
+      <img class="cover" src="bookcovers/networksechacks.webp" alt="Network Security Hacks cover" loading="lazy">
+      <div class="card-body">
+        <h3>Network Security Hacks</h3>
+        <p>Author has a CS degree, works on Snort Wireless. Scanning for suid programs, restricting syscalls, locking down the kernel, encrypting folders, event logs, auditing, detecting ARP spoofing, blocking OS fingerprinting, snort intrusion detection, honeypot logging and rootkit scanning.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cybersecurity blue team strategies decent establishing a defense program and metrics, risk assessment, preventive and detective controls, ir with mitre att&amp;amp;ck. basic strategies, high level overview of soc work." data-tier="decent">
+      <img class="cover" src="bookcovers/cybersecurityblueteamstrag.webp" alt="Cybersecurity Blue Team Strategies cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cybersecurity Blue Team Strategies</h3>
+        <p>Establishing a defense program and metrics, risk assessment, preventive and detective controls, IR with MITRE ATT&amp;CK. Basic strategies, high level overview of SOC work.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="cybersecurity attack and defense strategies decent yuri diogenes is a professor at ec-council university, master&amp;#x27;s in cybersecurity from utica college, mba from fgv brazil, holds cissp and a long list of certs. basic file shares, hashing, metasploit, security policies. pretty outdated at this point." data-tier="decent">
+      <img class="cover" src="bookcovers/cybersecattackanddefstrategies.jpg" alt="Cybersecurity Attack and Defense Strategies cover" loading="lazy">
+      <div class="card-body">
+        <h3>Cybersecurity Attack and Defense Strategies</h3>
+        <p>Yuri Diogenes is a professor at EC-Council University, master&#x27;s in cybersecurity from Utica College, MBA from FGV Brazil, holds CISSP and a long list of certs. Basic file shares, hashing, metasploit, security policies. Pretty outdated at this point.</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="metasploit penetration testing cookbook decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/metasploitpentetrationtestingcookbook.webp" alt="Metasploit Penetration Testing Cookbook cover" loading="lazy">
+      <div class="card-body">
+        <h3>Metasploit Penetration Testing Cookbook</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="osint investigations decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/osintinvestigations.webp" alt="OSINT Investigations cover" loading="lazy">
+      <div class="card-body">
+        <h3>OSINT Investigations</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="certified blackhat methodology decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/certifiedblackhat.webp" alt="Certified Blackhat Methodology cover" loading="lazy">
+      <div class="card-body">
+        <h3>Certified Blackhat Methodology</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mobile penetration testing decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/mobileapppentesting.webp" alt="Mobile Penetration Testing cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mobile Penetration Testing</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="hands on bug hunting for penetration testers decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/handsonbughuntingforpen.webp" alt="Hands on Bug Hunting for Penetration Testers cover" loading="lazy">
+      <div class="card-body">
+        <h3>Hands on Bug Hunting for Penetration Testers</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="mastering wireless penetration testing decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/masteringwirelesspentesting.jpg" alt="Mastering Wireless Penetration Testing cover" loading="lazy">
+      <div class="card-body">
+        <h3>Mastering Wireless Penetration Testing</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+
+    <div class="card" data-search="penetration testing with perl decent notes not added yet" data-tier="decent">
+      <img class="cover" src="bookcovers/pentwithperl.jpg" alt="Penetration Testing with Perl cover" loading="lazy">
+      <div class="card-body">
+        <h3>Penetration Testing with Perl</h3>
+        <p>notes not added yet</p>
+      </div>
+    </div>
+      </div>
+    </section>
+<p id="no-results" hidden>No books match that search.</p>
+</main>
+<script>
+(function() {
+  var input = document.getElementById('search');
+  var cards = Array.from(document.querySelectorAll('.card'));
+  var sections = Array.from(document.querySelectorAll('.tier'));
+  var noResults = document.getElementById('no-results');
+  var countEl = document.getElementById('result-count');
+
+  function applyFilter() {
+    var q = input.value.trim().toLowerCase();
+    var terms = q.split(/\s+/).filter(Boolean);
+    var visibleTotal = 0;
+
+    cards.forEach(function(card) {
+      var hay = card.getAttribute('data-search');
+      var match = terms.every(function(t) { return hay.indexOf(t) !== -1; });
+      card.hidden = !match;
+      if (match) visibleTotal++;
+    });
+
+    sections.forEach(function(sec) {
+      var visible = sec.querySelectorAll('.card:not([hidden])').length;
+      sec.hidden = visible === 0;
+      var countTag = sec.querySelector('.tier-count');
+      if (countTag) {
+        var total = sec.querySelectorAll('.card').length;
+        countTag.textContent = q ? (visible + ' of ' + total) : (total + ' books');
+      }
+    });
+
+    noResults.hidden = visibleTotal !== 0;
+    countEl.textContent = q ? (visibleTotal + ' result' + (visibleTotal === 1 ? '' : 's')) : '';
+  }
+
+  input.addEventListener('input', applyFilter);
+})();
+</script>
+</body>
+</html>
